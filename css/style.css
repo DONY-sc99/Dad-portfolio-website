@@ -1,0 +1,97 @@
+/* =============================================
+   style.css — Tailwind으로 처리 불가한 커스텀 스타일
+   ============================================= */
+
+/* ── Hero 섹션: 전체화면 사진 배경 ──────────────────
+   모바일: cover + top center — 세로 화면에서 상반신 자연 노출
+   데스크탑: auto 100% + right top — 높이 기준으로 비율 유지,
+             인물 전신이 오른쪽에 배치되어 왼쪽 텍스트와 분리됨.
+   만약 데스크탑에서도 cover를 쓰면 넓은 뷰포트 너비를 채우기
+   위해 인물사진이 과도하게 확대되어 얼굴만 잘려 보인다. */
+#hero {
+  background-image: url('../assets/profile.png');
+  background-size: cover;          /* 모바일 기본값 */
+  background-position: top center; /* 모바일 기본값 */
+  background-repeat: no-repeat;
+  position: relative;
+}
+
+/* 데스크탑(768px 이상): 인물 전신이 자연스럽게 보이도록 전략 변경
+   background-size: auto 100% → 이미지 높이를 100vh에 맞추고 너비는 비율 유지
+   background-position: right top → 인물이 오른쪽에 자연스럽게 위치 */
+@media (min-width: 768px) {
+  #hero {
+    background-size: auto 100%;
+    background-position: right top;
+  }
+}
+
+/* ── Hero 그라디언트 오버레이 ────────────────────────
+   ::before 가상요소로 사진 위에 반투명 검정 그라디언트를 깔아
+   왼쪽 텍스트가 사진과 겹쳐도 읽히게 한다.
+   만약 이 오버레이가 없다면 흰 텍스트가 밝은 사진 배경과
+   섞여 가독성이 크게 떨어진다. */
+#hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;                                /* top/right/bottom/left 모두 0 */
+  background: linear-gradient(
+    to right,
+    rgba(0, 0, 0, 0.80) 0%,               /* 왼쪽: 짙은 어둠 (텍스트 영역) */
+    rgba(0, 0, 0, 0.65) 25%,              /* 25% 지점: 완만하게 밝아지기 시작 */
+    rgba(0, 0, 0, 0.35) 55%,             /* 55% 지점: 중간 투명도 */
+    rgba(0, 0, 0, 0.10) 80%,             /* 80% 지점: 거의 투명 */
+    rgba(0, 0, 0, 0.00) 100%             /* 오른쪽: 완전 투명, 사진 그대로 */
+  );
+  z-index: 0;                             /* 사진 위, 텍스트 아래 */
+}
+
+/* Hero 내부 콘텐츠가 오버레이 위에 보이도록 z-index 설정 */
+#hero .hero-content {
+  position: relative;
+  z-index: 1;
+}
+
+/* ── 타임라인 세로선 ─────────────────────────────
+   .timeline-container::before 로 세로 선을 그린다.
+   만약 이 코드가 없다면 타임라인 항목들 사이에
+   아무 연결선도 보이지 않아 단순 목록처럼 보인다. */
+.timeline-container {
+  position: relative;
+}
+
+.timeline-container::before {
+  content: '';
+  position: absolute;
+  left: 5px;           /* dot(11px 너비)의 중앙에 맞춤 */
+  top: 8px;
+  bottom: 0;
+  width: 1px;
+  background-color: #C2D0DA; /* 스카이블루 계열 — Career 섹션 배경(#EBF0F4)과 동일 톤 */
+}
+
+/* ── 타임라인 점(dot) ─────────────────────────────
+   각 경력 항목의 시작 지점을 표시하는 빨간 사각형 */
+.timeline-dot {
+  position: absolute;
+  left: 0;
+  top: 6px;
+  width: 11px;
+  height: 11px;
+  background-color: #E63946; /* brand-red */
+  z-index: 1;                /* 세로선 위에 dot이 보이도록 */
+}
+
+/* ── 네비게이션 바 전환 애니메이션 ─────────────────
+   transition이 없으면 스크롤 시 배경색과 텍스트 색이
+   순간적으로 바뀌어 어색한 느낌을 준다. */
+#navbar {
+  transition: background-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+/* ── 섹션 스크롤 여백 보정 ───────────────────────
+   고정 navbar(약 72px) 때문에 앵커 이동 시
+   콘텐츠 상단이 navbar 뒤에 숨는 문제를 방지 */
+section[id] {
+  scroll-margin-top: 72px;
+}
